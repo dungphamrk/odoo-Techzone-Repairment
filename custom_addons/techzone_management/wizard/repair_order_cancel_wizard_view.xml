@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_repair_order_cancel_wizard" model="ir.ui.view">
+        <field name="name">repair.order.cancel.wizard.form</field>
+        <field name="model">repair.order.cancel.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Hủy phiếu sửa chửa">
+                <separator string="Vui lòng nhập lý do hủy phiếu sửa chữa" colspan="2"/>
+                <group>
+                    <field name="order_id" invisible="1"/>
+                    <label for="cancel_reason" string="Lý do hủy" class="oe_edit_only"/>
+                    <field name="cancel_reason" placeholder="Ví dụ: Khách hàng không đồng ý giá, thiết bị không sửa được, khách hàng hủy yêu cầu..." 
+                           nolabel="1" 
+                           widget="text" 
+                           options="{'rows': 6}"
+                           required="1"/>
+                </group>
+                <footer>
+                    <button name="action_confirm_cancel" string="Xác nhận hủy" type="object" class="btn-primary"/>
+                    <button string="Đóng" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

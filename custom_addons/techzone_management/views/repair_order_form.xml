@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Repair Order form with workflow buttons, readonly-by-state, and role-based technician assignment -->
+    <record id="view_repair_order_form" model="ir.ui.view">
+        <field name="name">repair.order.form</field>
+        <field name="model">repair.order</field>
+        <field name="arch" type="xml">
+            <form string="Phiếu sửa chữa">
+                <header>
+                    <button name="action_diagnose" string="Kiểm tra" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_quote" string="Báo giá" type="object" class="oe_highlight" invisible="state != 'diagnose'"/>
+                    <button name="action_start" string="Bắt đầu sửa" type="object" class="oe_highlight" invisible="state != 'quoted'"/>
+                    <button name="action_done" string="Hoàn thành" type="object" class="oe_highlight" invisible="state != 'in_progress'"/>
+                    <button name="action_return" string="Trả máy" type="object" class="oe_highlight" invisible="state != 'done'"/>
+                    <button name="action_cancel" string="Hủy" type="object" class="btn-secondary" invisible="state not in ('draft','diagnose')"/>
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,diagnose,quoted,in_progress,done,returned,cancel"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="state != 'cancel' or not cancel_reason" style="margin-bottom: 15px;">
+                        <h4 class="alert-heading">
+                            <i class="fa fa-ban"/> Phiếu đã bị hủy
+                        </h4>
+                        <hr/>
+                        <p><strong>Lý do:</strong></p>
+                        <field name="cancel_reason" readonly="1" nolabel="1" widget="text"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="partner_id" readonly="state in ('done','returned','cancel')"/>
+                            <field name="device_id" readonly="state in ('done','returned','cancel')"/>
+
+                            <field name="technician_id" groups="techzone_management.group_repair_technician" readonly="1"/>
+                            <field name="technician_id" groups="techzone_management.group_repair_manager" readonly="state in ('done','returned','cancel')"/>
+                        </group>
+                        <group>
+                            <field name="date_receipt" readonly="state in ('done','returned','cancel')"/>
+                            <field name="deadline" readonly="state in ('done','returned','cancel')"/>
+                            <field name="date_returned" readonly="1" invisible="state != 'returned'"/>
+                            <field name="date_cancelled" readonly="1" invisible="state != 'cancel'"/>
+                            <field name="amount_total" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <separator string="Ghi chú lỗi"/>
+                    <group>
+                        <field name="issue_description" 
+                               placeholder="Mô tả chi tiết về lỗi của thiết bị, nguyên nhân và cách khắc phục..." 
+                               nolabel="1" 
+                               widget="text"
+                               options="{'rows': 4}"
+                               readonly="state in ('done','returned','cancel')"/>
+                    </group>
+                    <div class="text-muted" style="margin-left: 15px; margin-bottom: 10px;" invisible="state in ('done','returned','cancel')">
+                        <i class="fa fa-info-circle"/> Ghi chú này sẽ tự động được lưu vào Lịch sử lỗi khi hoàn thành phiếu.
+                    </div>
+
+                    <notebook>
+                      <page string="Checklist">
+    <field name="checklist_ids" nolabel="1" readonly="state in ('done','returned','cancel')">
+        <tree editable="bottom">
+            <field name="sequence" widget="handle"/> <field name="diagnosis_id" options="{'no_create': True, 'no_open': True}"/>
+            
+            <field name="result" 
+                   decoration-success="result == 'completed'"
+                   decoration-warning="result == 'in_progress'"
+                   decoration-danger="result == 'cannot_fix'"
+                   decoration-muted="result == 'na'"/>
+            
+            <field name="state" 
+                   decoration-info="state == 'draft'"
+                   decoration-warning="state == 'checking'"
+                   decoration-success="state == 'done'"/>
+                   
+            <field name="note" placeholder="Ghi chú..."/>
+        </tree>
+    </field>
+    <group>
+        <button name="%(techzone_management.action_repair_diagnosis)d" 
+                type="action" 
+                string="Quản lý Checklist Template" 
+                class="btn-link" 
+                icon="fa-list-check"/>
+    </group>
+</page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+</odoo>

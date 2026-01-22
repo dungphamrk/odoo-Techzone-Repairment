@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inherit Product Form View -->
+    <record id="view_product_template_form_inherit_repair" model="ir.ui.view">
+        <field name="name">product.template.form.inherit.repair</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='sale_ok']" position="after">
+                <field name="is_repair_part" string="Là linh kiện sửa chữa"/>
+            </xpath>
+            <!-- Chỉ Manager mới xem giá vốn -->
+            <xpath expr="//field[@name='standard_price']" position="attributes">
+                <attribute name="groups">techzone_management.group_repair_manager</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Inherit Product Tree View - Ẩn Cost cho Technician -->
+    <record id="view_product_template_tree_inherit_repair" model="ir.ui.view">
+        <field name="name">product.template.tree.inherit.repair</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_tree_view"/>
+        <field name="arch" type="xml">
+            <!-- Chỉ Manager mới xem cột Cost -->
+            <xpath expr="//field[@name='standard_price']" position="attributes">
+                <attribute name="groups">techzone_management.group_repair_manager</attribute>
+            </xpath>
+        </field>
+    </record>
+
+
+    <!-- Action for Repair Parts -->
+    <record id="action_repair_parts" model="ir.actions.act_window">
+        <field name="name">Linh kiện Sửa chữa</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">tree,form,kanban</field>
+        <field name="domain">[('is_repair_part', '=', True)]</field>
+        <field name="context">{'default_is_repair_part': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Tầo linh kiện hoặc dịch vụ sửa chữa mới.
+            </p>
+        </field>
+    </record>
+
+</odoo>
